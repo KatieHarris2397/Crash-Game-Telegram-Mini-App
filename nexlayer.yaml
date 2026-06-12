@@ -1,0 +1,17 @@
+application:
+  name: crash-game-telegram-mini-app
+  pods:
+    - name: web
+      image: <registry>/crash-game-web:latest
+      path: /
+      servicePorts:
+        - 3000
+      vars:
+        - key: NODE_ENV
+          value: production
+        - key: NEXT_TELEMETRY_DISABLED
+          value: "1"
+        - key: DATABASE_URL
+          value: <postgres-connection-string>
+        - key: REDIS_URL
+          value: <redis-connection-string>
