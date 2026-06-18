@@ -1,17 +1,36 @@
 application:
-  name: crash-game-telegram-mini-app
+  name: crash-game-telegram-app
   pods:
-    - name: web
-      image: <registry>/crash-game-web:latest
+    - name: app
+      image: "registry.nexlayer.io/user_01kna6j8vrcfj9q0wjtq5qsq3n/crash-game-telegram-mini-app:9edca93-fix2"
       path: /
       servicePorts:
         - 3000
       vars:
-        - key: NODE_ENV
-          value: production
-        - key: NEXT_TELEMETRY_DISABLED
-          value: "1"
-        - key: DATABASE_URL
-          value: <postgres-connection-string>
-        - key: REDIS_URL
-          value: <redis-connection-string>
+        NODE_ENV: "production"
+        PORT: "3000"
+        HOSTNAME: "0.0.0.0"
+        DATABASE_URL: "postgresql://postgres:postgres@postgres.pod:5432/crashgame"
+        REDIS_URL: "redis://redis.pod:6379"
+        NEXT_PUBLIC_WS_URL: "<% URL %>/api/ws"
+        BOT_TOKEN: "your_bot_token"
+        ADMIN_BOT_TOKEN: "your_admin_bot_token"
+        ADMIN_USER_IDS: "123456"
+        ADMIN_USERNAMES: "admin"
+    - name: postgres
+      image: mirror.gcr.io/library/postgres:16-alpine
+      servicePorts:
+        - 5432
+      vars:
+        POSTGRES_USER: postgres
+        POSTGRES_PASSWORD: postgres
+        POSTGRES_DB: crashgame
+      volumes:
+        - name: postgres-data
+          size: 10Gi
+          mountPath: /var/lib/postgresql/data
+    - name: redis
+      image: mirror.gcr.io/library/redis:7-alpine
+      servicePorts:
+        - 6379
+      vars: {}
